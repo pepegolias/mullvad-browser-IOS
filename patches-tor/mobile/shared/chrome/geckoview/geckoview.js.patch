@@ -1,0 +1,44 @@
+diff --git a/mobile/shared/chrome/geckoview/geckoview.js b/mobile/shared/chrome/geckoview/geckoview.js
+index df5f03b10b..3f051de926 100644
+--- a/mobile/shared/chrome/geckoview/geckoview.js
++++ b/mobile/shared/chrome/geckoview/geckoview.js
+@@ -634,6 +634,7 @@ function startup() {
+     },
+     {
+       name: "GeckoViewAutofill",
++      enabled: true,
+       onInit: {
+         actors: {
+           GeckoViewAutoFill: {
+@@ -702,6 +703,31 @@ function startup() {
+         },
+       },
+     },
++    {
++      name: "GeckoViewVideoFullscreen",
++      onInit: {
++        actors: {
++          GeckoViewVideoFullscreen: {
++            parent: {
++              esModuleURI:
++                "resource:///actors/GeckoViewVideoFullscreenParent.sys.mjs",
++            },
++            child: {
++              esModuleURI:
++                "resource:///actors/GeckoViewVideoFullscreenChild.sys.mjs",
++              events: {
++                "MozDOMFullscreen:Entered": {},
++                "MozDOMFullscreen:Exited": {},
++                MozStopPictureInPicture: { capture: true },
++              },
++            },
++            allFrames: true,
++            messageManagerGroups: ["browsers"],
++            safeForUntrustedWebProcess: true,
++          },
++        },
++      },
++    },
+     {
+       name: "GeckoViewAutocomplete",
+       onInit: {

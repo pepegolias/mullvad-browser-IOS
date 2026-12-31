@@ -1,0 +1,24 @@
+diff --git a/mobile/shared/components/geckoview/ShareDelegate.sys.mjs b/mobile/shared/components/geckoview/ShareDelegate.sys.mjs
+index 986d2b85d5..5f8feabe08 100644
+--- a/mobile/shared/components/geckoview/ShareDelegate.sys.mjs
++++ b/mobile/shared/components/geckoview/ShareDelegate.sys.mjs
+@@ -37,6 +37,19 @@ export class ShareDelegate {
+       uri: aUri ? aUri.displaySpec : null,
+     };
+     const prompt = new lazy.GeckoViewPrompter(this._openerWindow);
++
++    const pointerX = {};
++    const pointerY = {};
++    const windowUtils = prompt.domWin.windowUtils;
++    windowUtils.getLastOverWindowPointerLocationInCSSPixels(pointerX, pointerY);
++    const rect = windowUtils.toScreenRectInCSSUnits(
++      pointerX.value,
++      pointerY.value,
++      0,
++      0
++    );
++    msg.rect = { left: rect.left, top: rect.top, width: 0, height: 0 };
++
+     const result = await new Promise(resolve => {
+       prompt.asyncShowPrompt(msg, resolve);
+     });

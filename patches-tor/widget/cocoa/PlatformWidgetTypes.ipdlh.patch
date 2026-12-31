@@ -1,0 +1,12 @@
+diff --git a/widget/cocoa/PlatformWidgetTypes.ipdlh b/widget/cocoa/PlatformWidgetTypes.ipdlh
+index b6ba84a283..50b27fa568 100644
+--- a/widget/cocoa/PlatformWidgetTypes.ipdlh
++++ b/widget/cocoa/PlatformWidgetTypes.ipdlh
+@@ -13,6 +13,7 @@ namespace widget {
+ struct CocoaCompositorWidgetInitData
+ {
+   LayoutDeviceIntSize clientSize;
++  float backingScale;
+   Endpoint<PNativeLayerRemoteChild> childEndpoint;
+ };
+ 

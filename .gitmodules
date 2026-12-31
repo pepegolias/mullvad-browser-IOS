@@ -1,0 +1,7 @@
+[submodule "engine/firefox"]
+	path = engine/firefox
+	url = https://github.com/mozilla-firefox/firefox
+	ignore = dirty
+[submodule "engine/tor-browser"]
+	path = engine/tor-browser
+	url = https://gitlab.torproject.org/tpo/applications/tor-browser.git

@@ -1,40 +1,43 @@
-# Mullvad Browser
+# Gecko Privacy Lab for iOS
 
-The Mullvad Browser is a privacy-focused web browser developed in a collaboration between [Mullvad VPN](https://mullvad.net) and the [Tor Project](https://www.torproject.org). It’s designed to minimize tracking and fingerprinting. You could say it’s a Tor Browser to use without the Tor Network. Instead, you can use it with a trustworthy VPN. The idea is to provide one more alternative – beside the Tor Network – to browse the internet with more privacy. To get as many people as possible to fight the big data gathering of today. To free the internet from mass surveillance.
+Experimental, unofficial source port inspired by Mullvad Browser. The UIKit
+host and Gecko bridge are adapted from Onion Cider and Reynard. This is not a
+Mullvad release, a Tor browser, or an anonymity claim.
 
-Learn more about Mullvad Browser on [our website](https://mullvad.net/browser)
+* Works toward the Gecko/GeckoView path using the pinned Firefox submodule and
+  iOS patches, not WKWebView. The intended app path does not wait on Tor or
+  configure its SOCKS proxy. It uses the device's normal network routing:
+  without a VPN, sites see your network's public IP address.
+* Boot-time and app defaults include Mullvad DNS-over-HTTPS, HTTPS-only mode,
+  tracking protection, and disabled search suggestions. The engine profile
+  explicitly sets fingerprinting resistance, disables WebRTC and telemetry
+  upload preferences, and disables JIT/WebAssembly for this experiment. These
+  settings are not equivalent to Mullvad's full mitigation set and are not
+  evidence of zero network requests. Tabs, data storage and add-ons retain
+  the inherited app behavior; no private-session or installed-add-on parity
+  is claimed.
+* Sources: Onion Cider commit
+  [4a2feabd](https://github.com/tladesignz/onion-cider/commit/4a2feabd1c89f966d9178a2ac8e7b8d007fb880e);
+  Mullvad desktop [profile reference](https://github.com/mullvad/mullvad-browser/blob/75a5d3fb8abea0138d886e77c1ca891623250023/browser/app/profile/000-mullvad-browser.js).
+  Keep the Onion Cider GPL-3.0 and Gecko/MPL-2.0 license notices included here.
 
-## Downloads
+## Build and validation status
 
-You can visit [our download page](https://mullvad.net/download/browser) to get the latest stable release.
+Python source checks: `python3 tools/port/static-tests.py -v`.
+These do not compile Swift, Gecko, or prove the runtime policy.
 
-### Available platforms
+On a Mac with Xcode and the iOS SDK the intended entry point is
+`tools/port/build-unsigned.sh` from a Git checkout (the accompanying bundle
+contains the original submodule refs). It requests an unsigned archive for
+arm64. No SDK modification, private signing profiles or installation steps
+are part of that build entry point. An unsigned archive is not installable.
+The inherited iOS Gecko bridge still needs review against Apple-supported
+APIs before a signed or distributed version. If Gecko does not build with a
+given Xcode/SDK, use a verified compatible build environment rather than
+modifying the system SDK.
 
-- Linux **\*** (64 bit only)
-- Windows 10 or later (64 bit only)
-- macOS Sonoma (14) or later
-
-**\*** `.deb` and `.rpm` packages are available for Linux through [our repositories](https://mullvad.net/en/download/browser/linux).
-
-### Verifying the download
-
-Mullvad Browser is signed by the Tor Browser Developers.
-
-To verify your download, [follow our guide](https://mullvad.net/en/help/verifying-mullvad-browser-signature/).
-
-## I have some feedback / I encountered a bug
-
-Please open an issue in this repository or send an email to [support@mullvadvpn.net](mailto:support@mullvadvpn.net).
-
-## Source Code
-
-The Source Code can be obtained by going to specific branches and/or tags. This `main` branch only contains this Readme.
-It is also available directly in the [Tor Project GitLab](https://gitlab.torproject.org/tpo/applications/mullvad-browser/).
-
-## Build instructions
-
-Follow the instructions from the Tor Browser [building guide](https://gitlab.torproject.org/tpo/applications/wiki/-/wikis/Development-Information/Tor-Browser/Building).
-
-## License
-
-It is licensed under the [Mozilla Public License V2](https://www.mozilla.org/en-US/MPL/2.0/)
+Pending: Xcode compile/link, actual rendering on a device, DNS/VPN behavior,
+sandbox and privacy tests, compatibility and distribution. Do not use as a
+daily browser or as a replacement for Tor/Mullvad for sensitive activity.
+See [upstream notes](docs/ONION-CIDER-UPSTREAM.md) for provenance only; its
+distribution scripts/settings are not part of this port's build verification.

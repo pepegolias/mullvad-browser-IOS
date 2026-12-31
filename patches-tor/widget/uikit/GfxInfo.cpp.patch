@@ -1,0 +1,22 @@
+diff --git a/widget/uikit/GfxInfo.cpp b/widget/uikit/GfxInfo.cpp
+index fee105480e..62ef10284b 100644
+--- a/widget/uikit/GfxInfo.cpp
++++ b/widget/uikit/GfxInfo.cpp
+@@ -182,6 +182,17 @@ nsresult GfxInfo::GetFeatureStatusImpl(
+     return NS_OK;
+   }
+ 
++  if (aFeature == nsIGfxInfo::FEATURE_WEBGL_ANGLE_METAL ||
++      aFeature == nsIGfxInfo::FEATURE_WEBRENDER_ANGLE_METAL) {
++    if (__builtin_available(iOS 15.0, *)) {
++      *aStatus = nsIGfxInfo::FEATURE_STATUS_OK;
++    } else {
++      *aStatus = nsIGfxInfo::FEATURE_BLOCKED_OS_VERSION;
++      aFailureId = "FEATURE_FAILURE_METAL_ANGLE_IOS_VERSION";
++    }
++    return NS_OK;
++  }
++
+   return GfxInfoBase::GetFeatureStatusImpl(
+       aFeature, aStatus, aSuggestedDriverVersion, aDriverInfo, aFailureId, aOS);
+ }

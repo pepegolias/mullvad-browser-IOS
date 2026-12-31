@@ -1,0 +1,13 @@
+diff --git a/dom/notification/NotificationParent.cpp b/dom/notification/NotificationParent.cpp
+index 684a702b4e..c0e7adadc5 100644
+--- a/dom/notification/NotificationParent.cpp
++++ b/dom/notification/NotificationParent.cpp
+@@ -117,7 +117,7 @@ class NotificationCallbacks final : public NotificationCallbacksCommon {
+ 
+ nsresult NotificationParent::OnAlertShow() {
+   if (!mResolver) {
+-#ifdef ANDROID
++#if defined(ANDROID) || defined(XP_IOS)
+     // XXX: This can happen as alertshow happens asynchronously on Android as
+     // we go through GeckoView.
+     //

@@ -1,0 +1,30 @@
+diff --git a/gfx/layers/ipc/CompositorBridgeParent.cpp b/gfx/layers/ipc/CompositorBridgeParent.cpp
+index 0bee67c5fb..cd4c64cad6 100644
+--- a/gfx/layers/ipc/CompositorBridgeParent.cpp
++++ b/gfx/layers/ipc/CompositorBridgeParent.cpp
+@@ -849,10 +849,13 @@ void CompositorBridgeParent::SetConfirmedTargetAPZC(
+   mApzUpdater->RunOnUpdaterThread(aLayersId, task.forget());
+ }
+ 
+-void CompositorBridgeParent::SetFixedLayerMargins(ScreenIntCoord aTop,
+-                                                  ScreenIntCoord aBottom) {
++void CompositorBridgeParent::SetFixedLayerMargins(
++    ScreenIntCoord aTop, ScreenIntCoord aBottom, ScreenIntCoord aTopInset,
++    ScreenIntCoord aBottomInset, ScreenIntCoord aObscuredBottomInset,
++    DynamicToolbarAnchor aAnchor) {
+   if (mApzcTreeManager) {
+-    mApzcTreeManager->SetFixedLayerMargins(aTop, aBottom);
++    mApzcTreeManager->SetFixedLayerMargins(
++        aTop, aBottom, aTopInset, aBottomInset, aObscuredBottomInset, aAnchor);
+   }
+ 
+   ScheduleComposition(wr::RenderReasons::RESIZE);
+@@ -1623,7 +1626,7 @@ CompositorBridgeParent::AllocPCompositorWidgetParent(
+ #endif
+ }
+ 
+-#ifdef XP_MACOSX
++#if defined(XP_DARWIN) || defined(MOZ_WAYLAND)
+ mozilla::ipc::IPCResult
+ CompositorBridgeParent::RecvPCompositorWidgetConstructor(
+     PCompositorWidgetParent* actor, CompositorWidgetInitData&& aInitData) {
