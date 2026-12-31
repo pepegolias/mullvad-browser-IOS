@@ -328,7 +328,7 @@ jobs:
           python3 tools/port/static-tests.py -v
           bash -n tools/port/build-unsigned.sh
           # Do not use the workflow token to introduce workflow files.
-          git rm --cached -f .github/workflows/port-checks.yml
+          git rm -r --cached -f .github/workflows
           mkdir -p .github/workflows
           cp "$RUNNER_TEMP/import.yml" "$workflow"
           git add -f "$workflow"
