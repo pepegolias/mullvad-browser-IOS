@@ -1,0 +1,63 @@
+name: Build Gecko iOS IPA (unsigned)
+on:
+  push:
+    branches: [gecko-ios-lab]
+    paths:
+      - '.github/workflows/build-ios-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gecko-ios-lab-build
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == 'pepegolias/mullvad-browser-IOS' && github.ref == 'refs/heads/gecko-ios-lab'
+    runs-on: macos-26
+    timeout-minutes: 350
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      MOZ_NOSPAM: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify toolchain and source
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          python3 --version
+          rustup target add aarch64-apple-ios
+          rustc -Vv
+          df -h .
+          python3 tools/port/static-tests.py -v
+      - name: Build pinned Gecko and archive the iOS app
+        run: bash tools/port/build-unsigned.sh
+      - name: Package and check the IPA
+        run: |
+          set -euo pipefail
+          app='dist/GeckoPrivacyLab.xcarchive/Products/Applications/Gecko Privacy Lab.app'
+          exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
+          test -f "$app/$exe"
+          test "$(lipo -archs "$app/$exe")" = arm64
+          test "$(lipo -archs "$app/Frameworks/XUL")" = arm64
+          mkdir -p dist/package/Payload
+          ditto "$app" 'dist/package/Payload/Gecko Privacy Lab.app'
+          (cd dist/package && /usr/bin/zip -qry -y ../Gecko-Privacy-Lab-unsigned.ipa Payload)
+          unzip -tq dist/Gecko-Privacy-Lab-unsigned.ipa
+          unzip -Z1 dist/Gecko-Privacy-Lab-unsigned.ipa | grep -Fxq 'Payload/Gecko Privacy Lab.app/Frameworks/XUL'
+          (cd dist && shasum -a 256 Gecko-Privacy-Lab-unsigned.ipa > Gecko-Privacy-Lab-unsigned.ipa.sha256)
+      - name: Upload IPA and checksum
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Gecko-Privacy-Lab-unsigned
+          path: |
+            dist/Gecko-Privacy-Lab-unsigned.ipa
+            dist/Gecko-Privacy-Lab-unsigned.ipa.sha256
+          if-no-files-found: error
+          retention-days: 14
