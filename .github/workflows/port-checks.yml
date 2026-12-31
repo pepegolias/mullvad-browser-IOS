@@ -1,0 +1,17 @@
+name: Gecko iOS port checks
+on:
+  push:
+    branches: [gecko-ios-lab]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/port/static-tests.py -v
+      - run: bash -n tools/port/build-unsigned.sh
